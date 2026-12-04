@@ -1,95 +1,722 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e"><meta name="description" content="সহজে পাওনা-দেনার হিসাব রাখুন">
-<link rel="manifest" href="manifest.json"><title>পাওনা-দেনা খাতা</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="সহজে পাওনা-দেনার হিসাব রাখুন">
+<link rel="manifest" href="manifest.json">
+<title>পাওনা-দেনা খাতা</title>
+
 <style>
-:root{--green:#0f766e;--green2:#dff5ef;--red:#b42318;--red2:#fff0ee;--ink:#172b2a;--muted:#687b79;--line:#e2eae8;--bg:#f4f8f7;--card:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
-header{background:linear-gradient(135deg,#0f766e,#115e59);color:white;padding:22px 18px 26px;border-radius:0 0 22px 22px}
-h1{font-size:23px;margin:0 0 5px}.sub{font-size:13px;opacity:.85}
-main{max-width:760px;margin:auto;padding:14px 14px 36px}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-10px}
-.stat{background:var(--card);padding:15px;border-radius:15px;box-shadow:0 4px 14px #173c3510}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
-.tabs{display:flex;gap:8px;margin:18px 0 12px}.tab{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:12px;font-weight:650;color:var(--muted);flex:1}.tab.active{background:var(--green);color:white;border-color:var(--green)}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 3px 12px #173c3508}
-h2{font-size:17px;margin:0 0 13px}label{font-size:13px;color:var(--muted);display:block;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #d5e1de;border-radius:11px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}textarea{min-height:65px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-button{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:white;font:inherit;font-weight:650;cursor:pointer}.secondary{background:#edf4f2;color:#28534d}.danger{background:#fff0ee;color:var(--red)}.full{width:100%}
-.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}.person:last-child{border-bottom:0}.person b{display:block}.person small{color:var(--muted)}.amount{font-weight:750;white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:14px}
-.tx{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.tx:last-child{border:0}.tx small{display:block;color:var(--muted);margin-top:4px}.tx button{padding:6px 9px;font-size:12px}
-.hidden{display:none!important}.pill{font-size:11px;border-radius:30px;padding:4px 8px;background:#edf4f2;color:#47615d}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173c35;color:#fff;padding:10px 15px;border-radius:12px;display:none;z-index:5;font-size:14px}
-@media(max-width:390px){.stat strong{font-size:20px}.row{grid-template-columns:1fr}}
-</style></head>
-<body>
-<header><h1>📒 পাওনা-দেনা খাতা</h1><div class="sub">কার কাছে কত পাবেন, আর কাকে কত দিতে হবে—সব হিসাব এক জায়গায়</div></header>
-<main>
-<section class="summary">
- <div class="stat"><small>অন্যের কাছে আপনার পাওনা</small><strong class="green" id="totalGet">৳ ০</strong></div>
- <div class="stat"><small>অন্যকে আপনার দেনা</small><strong class="red" id="totalGive">৳ ০</strong></div>
-</section>
-<div class="tabs">
- <button class="tab active" data-tab="people">ব্যক্তির হিসাব</button>
- <button class="tab" data-tab="entry">নতুন লেনদেন</button>
- <button class="tab" data-tab="backup">ব্যাকআপ</button>
-</div>
-<section id="people" class="panel">
- <h2>ব্যক্তির তালিকা</h2>
- <div class="row"><input id="newName" placeholder="ব্যক্তির নাম লিখুন"><button id="addPerson">+ নাম যোগ করুন</button></div>
- <div id="peopleList"></div>
-</section>
-<section id="entry" class="panel hidden">
- <h2>নতুন লেনদেন যোগ করুন</h2>
- <label>ব্যক্তি</label><select id="personSelect"><option value="">ব্যক্তি নির্বাচন করুন</option></select>
- <div class="row">
-  <div><label>লেনদেনের ধরন</label><select id="kind"><option value="gave">আমি টাকা দিলাম (আমার পাওনা বাড়বে)</option><option value="received">আমি টাকা নিলাম (আমার দেনা বাড়বে)</option><option value="got">সে আমাকে টাকা দিল (পাওনা কমবে)</option><option value="paid">আমি তাকে টাকা দিলাম (দেনা কমবে)</option></select></div>
-  <div><label>টাকার পরিমাণ</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="যেমন ৫০০"></div>
- </div>
- <div class="row"><div><label>তারিখ</label><input id="date" type="date"></div><div><label>বিবরণ (ঐচ্ছিক)</label><input id="note" placeholder="যেমন: ধার / পরিশোধ"></div></div>
- <div class="actions"><button id="saveTx" class="full">লেনদেন সংরক্ষণ করুন</button></div>
-</section>
-<section id="detail" class="panel hidden">
- <div class="actions" style="justify-content:space-between;margin-top:0"><h2 id="detailName" style="margin:0"></h2><button class="secondary" id="backPeople">← তালিকায় ফিরুন</button></div>
- <div id="detailBalance" style="padding:12px 0;font-weight:750"></div>
- <h2 style="margin-top:8px">লেনদেনের ইতিহাস</h2><div id="history"></div>
-</section>
-<section id="backup" class="panel hidden">
- <h2>ব্যাকআপ ও রিপোর্ট</h2>
- <p style="font-size:13px;color:var(--muted)">এই ফোনের ব্রাউজারে হিসাব সংরক্ষিত থাকে। ফোন বা ব্রাউজারের ডেটা মুছে গেলে হিসাব হারাতে পারে—নিয়মিত ব্যাকআপ রাখুন।</p>
- <div class="actions"><button id="export">ব্যাকআপ ডাউনলোড</button><button class="secondary" id="print">রিপোর্ট প্রিন্ট / PDF</button></div>
- <label>ব্যাকআপ ফাইল থেকে হিসাব ফেরত আনুন</label><input id="restoreFile" type="file" accept="application/json">
- <div class="actions"><button class="danger" id="clearAll">সব হিসাব মুছুন</button></div>
-</section>
-<footer>আপনার হিসাব আপনার ডিভাইসেই থাকে • নিয়মিত ব্যাকআপ নিন</footer>
-</main><div id="toast"></div>
-<script>
-const KEY='pawnaDenaV1'; let db={people:[],tx:[]}, selected=null;
-const $=id=>document.getElementById(id);
-function load(){try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){db={people:[],tx:[]}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function money(n){return '৳ '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
-function balance(pid){return db.tx.filter(t=>t.pid===pid).reduce((s,t)=>s+(['gave','paid'].includes(t.kind)?Number(t.amount):-Number(t.amount)),0)}
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
-function show(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['people','entry','backup','detail'].forEach(id=>$(id).classList.toggle('hidden',id!==tab));}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.tab));
-$('date').value=new Date().toISOString().slice(0,10);
-$('addPerson').onclick=()=>{let name=$('newName').value.trim();if(!name)return toast('নাম লিখুন');if(db.people.some(p=>p.name.toLowerCase()===name.toLowerCase()))return toast('এই নামটি আগে যোগ করা হয়েছে');db.people.push({id:crypto.randomUUID(),name});$('newName').value='';save();toast('নাম যোগ হয়েছে')};
-$('saveTx').onclick=()=>{let pid=$('personSelect').value,amount=Number($('amount').value);if(!pid)return toast('ব্যক্তি নির্বাচন করুন');if(!(amount>0))return toast('সঠিক টাকার পরিমাণ লিখুন');db.tx.push({id:crypto.randomUUID(),pid,kind:$('kind').value,amount,date:$('date').value||new Date().toISOString().slice(0,10),note:$('note').value.trim()});$('amount').value='';$('note').value='';save();toast('লেনদেন সংরক্ষিত হয়েছে');show('people')};
-function render(){let get=0,give=0;db.people.forEach(p=>{let b=balance(p.id);if(b>0)get+=b;else give+=Math.abs(b)});$('totalGet').textContent=money(get);$('totalGive').textContent=money(give);
-$('peopleList').innerHTML=db.people.length?db.people.map(p=>{let b=balance(p.id);return `<div class="person" data-id="${p.id}"><div><b>${esc(p.name)}</b><small>${db.tx.filter(t=>t.pid===p.id).length}টি লেনদেন</small></div><div class="amount ${b>0?'green':b<0?'red':''}">${b===0?'হিসাব সমান':(b>0?'পাবেন: ':'দিতে হবে: ')+money(Math.abs(b))}</div></div>`}).join(''):'<div class="empty">এখনো কোনো ব্যক্তির নাম যোগ করা হয়নি। উপরে নাম লিখে যোগ করুন।</div>';
-$('personSelect').innerHTML='<option value="">ব্যক্তি নির্বাচন করুন</option>'+db.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-document.querySelectorAll('.person').forEach(el=>el.onclick=()=>openDetail(el.dataset.id));
+:root {
+  --main: #0f766e;
+  --bg: #f1f5f9;
+  --text: #172033;
+  --muted: #64748b;
+  --green: #15803d;
+  --red: #dc2626;
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openDetail(pid){selected=pid;let p=db.people.find(x=>x.id===pid);$('detailName').textContent=p.name;let b=balance(pid);$('detailBalance').textContent=b>0?'আপনার পাওনা: '+money(b):b<0?'আপনার দেনা: '+money(-b):'হিসাব সমান';$('detailBalance').style.color=b>0?'#0f766e':b<0?'#b42318':'#687b79';
-let items=db.tx.filter(t=>t.pid===pid).sort((a,b)=>b.date.localeCompare(a.date));$('history').innerHTML=items.length?items.map(t=>{let label={gave:'আমি টাকা দিলাম',received:'আমি টাকা নিলাম',got:'সে আমাকে টাকা দিল',paid:'আমি তাকে টাকা দিলাম'}[t.kind],positive=['gave','paid'].includes(t.kind);return `<div class="tx"><div><b>${label}</b><small>${esc(t.date)} ${t.note?'• '+esc(t.note):''}</small><span class="pill">${positive?'পাওনা বাড়ে / দেনা কমে':'দেনা বাড়ে / পাওনা কমে'}</span></div><div style="text-align:right"><b class="${positive?'green':'red'}">${positive?'+':'−'}${money(t.amount)}</b><br><button class="danger" onclick="deleteTx('${t.id}')">মুছুন</button></div></div>`}).join(''):'<div class="empty">এখনো কোনো লেনদেন নেই।</div>';show('detail')}
-window.deleteTx=id=>{if(confirm('এই লেনদেনটি মুছবেন?')){db.tx=db.tx.filter(t=>t.id!==id);save();openDetail(selected)}};
-$('backPeople').onclick=()=>show('people');
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pawna-dena-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
-$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.people)||!Array.isArray(d.tx))throw 0;if(confirm('বর্তমান হিসাবের জায়গায় ব্যাকআপের হিসাব বসাবেন?')){db=d;save();toast('ব্যাকআপ ফেরত এসেছে')}}catch(err){toast('ফাইলটি সঠিক ব্যাকআপ নয়')}e.target.value=''};
-$('clearAll').onclick=()=>{if(confirm('সতর্কতা: সব ব্যক্তির নাম ও লেনদেন স্থায়ীভাবে মুছে যাবে। আগে ব্যাকআপ নিয়েছেন?')&&confirm('নিশ্চিতভাবে সব হিসাব মুছবেন?')){db={people:[],tx:[]};save();toast('সব হিসাব মুছে ফেলা হয়েছে')}};
-$('print').onclick=()=>{let rows=db.people.map(p=>{let b=balance(p.id);return `<tr><td>${esc(p.name)}</td><td>${b>0?money(b):'—'}</td><td>${b<0?money(-b):'—'}</td></tr>`}).join('');let w=w
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, "Noto Sans Bengali", sans-serif;
+}
+header {
+  background: var(--main);
+  color: white;
+  padding: 20px 16px 24px;
+}
+header h1 { margin: 0; font-size: 23px; }
+header p { margin: 5px 0 0; font-size: 13px; }
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 14px 12px 90px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.card, .panel {
+  background: white;
+  border-radius: 14px;
+  padding: 15px;
+  box-shadow: 0 2px 8px #00000008;
+}
+.card small { color: var(--muted); }
+.card strong {
+  display: block;
+  font-size: 21px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.green { color: var(--green); }
+.red { color: var(--red); }
+.panel { margin-bottom: 13px; }
+h2 { font-size: 17px; margin: 0 0 13px; }
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font: inherit;
+  background: white;
+  margin: 5px 0 10px;
+}
+textarea { min-height: 75px; resize: vertical; }
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 14px;
+  background: var(--main);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondary { background: #e2e8f0; color: #172033; }
+button.danger { background: var(--red); }
+button:disabled { opacity: .5; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.person {
+  padding: 13px 2px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.person:last-child { border-bottom: 0; }
+.person button { padding: 8px 11px; white-space: nowrap; }
+.muted { color: var(--muted); font-size: 13px; }
+.hidden { display: none !important; }
+.tx {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 0;
+}
+.tx:last-child { border: 0; }
+.tx strong { display: block; }
+.tx .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.tx .amount { font-weight: 700; margin-top: 3px; }
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+  padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+}
+nav button {
+  flex: 1;
+  max-width: 220px;
+  background: transparent;
+  color: #475569;
+  font-size: 12px;
+  padding: 9px 3px;
+}
+nav button.active { color: var(--main); background: #ccfbf1; }
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📒 পাওনা-দেনা খাতা</h1>
+  <p>কার কাছে কত পাবেন, আর কাকে কত দিতে হবে—সব হিসাব এক জায়গায়</p>
+</header>
+
+<main>
+
+<section id="homePage">
+  <div class="cards">
+    <div class="card">
+      <small>অন্যের কাছে আপনার পাওনা</small>
+      <strong class="green" id="totalReceivable">৳ ০</strong>
+    </div>
+    <div class="card">
+      <small>অন্যকে আপনার দেনা</small>
+      <strong class="red" id="totalPayable">৳ ০</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>➕ নতুন ব্যক্তি যোগ করুন</h2>
+    <input id="personName" placeholder="ব্যক্তির নাম লিখুন">
+    <input id="personPhone" type="tel" inputmode="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
+    <button id="addPersonBtn">ব্যক্তি যোগ করুন</button>
+  </div>
+
+  <div class="panel">
+    <h2>👥 ব্যক্তির তালিকা</h2>
+    <div id="peopleList"></div>
+    <p id="emptyPeople" class="muted">এখনো কোনো ব্যক্তি যোগ করা হয়নি।</p>
+  </div>
+</section>
+
+<section id="detailPage" class="hidden">
+  <div class="panel">
+    <div class="actions" style="justify-content:space-between">
+      <button class="secondary" id="backBtn">← ফিরে যান</button>
+      <button class="danger" id="deletePersonBtn">ব্যক্তি মুছুন</button>
+    </div>
+
+    <h2 id="detailName" style="margin-top:15px"></h2>
+
+    <div class="cards">
+      <div class="card">
+        <small>আপনার পাওনা</small>
+        <strong class="green" id="personReceivable">৳ ০</strong>
+      </div>
+      <div class="card">
+        <small>আপনার দেনা</small>
+        <strong class="red" id="personPayable">৳ ০</strong>
+      </div>
+    </div>
+
+    <h2>📱 মোবাইল নম্বর</h2>
+    <input id="editPhone" type="tel" inputmode="tel" placeholder="মোবাইল নম্বর">
+    <button id="savePhoneBtn">নম্বর সংরক্ষণ করুন</button>
+  </div>
+
+  <div class="panel">
+    <h2>➕ নতুন লেনদেন</h2>
+
+    <label>লেনদেনের ধরন</label>
+    <select id="txKind">
+      <option value="gave">আমি তাকে টাকা দিয়েছি (পাওনা বাড়বে)</option>
+      <option value="received">আমি তার কাছ থেকে টাকা নিয়েছি (দেনা বাড়বে)</option>
+      <option value="got">সে আমাকে টাকা দিয়েছে (পাওনা কমবে)</option>
+      <option value="paid">আমি তাকে টাকা পরিশোধ করেছি (দেনা কমবে)</option>
+    </select>
+
+    <label>টাকার পরিমাণ</label>
+    <input id="txAmount" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ">
+
+    <label>তারিখ</label>
+    <input id="txDate" type="date">
+
+    <label>বিবরণ (ঐচ্ছিক)</label>
+    <textarea id="txNote" placeholder="লেনদেনের বিবরণ"></textarea>
+
+    <button id="addTxBtn">লেনদেন সংরক্ষণ করুন</button>
+    <p class="muted">মোবাইল নম্বর ও SMS টোকেন সংরক্ষিত থাকলে লেনদেনের পর SMS পাঠানোর চেষ্টা হবে।</p>
+  </div>
+
+  <div class="panel">
+    <h2>📜 লেনদেনের ইতিহাস</h2>
+    <div id="historyList"></div>
+    <p id="emptyHistory" class="muted">কোনো লেনদেন নেই।</p>
+  </div>
+</section>
+
+<section id="settingsPage" class="hidden">
+  <div class="panel">
+    <h2>📩 SMS সেটিংস</h2>
+    <p class="muted">Worker-এর APP_TOKEN এখানে দিন। এই টোকেন কাউকে দেবেন না।</p>
+    <input id="smsToken" type="password" placeholder="SMS APP_TOKEN লিখুন">
+
+    <div class="actions">
+      <button id="saveTokenBtn">টোকেন সংরক্ষণ করুন</button>
+      <button class="secondary" id="showTokenBtn">দেখুন</button>
+    </div>
+
+    <p id="tokenStatus" class="muted"></p>
+    <p class="muted">প্রতিটি নতুন লেনদেনের পর ব্যক্তির সংরক্ষিত মোবাইল নম্বরে SMS পাঠানোর চেষ্টা হবে। SMS পাঠানোর খরচ প্রযোজ্য।</p>
+  </div>
+
+  <div class="panel">
+    <h2>💾 ডেটা ব্যাকআপ</h2>
+    <p class="muted">আপনার হিসাব JSON ফাইলে সংরক্ষণ করে রাখতে পারবেন।</p>
+    <button id="exportBtn">ব্যাকআপ ডাউনলোড করুন</button>
+
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+
+    <label>ব্যাকআপ ফাইল থেকে হিসাব ফিরিয়ে আনুন</label>
+    <input type="file" id="importFile" accept=".json,application/json">
+    <button id="importBtn">ব্যাকআপ পুনরুদ্ধার করুন</button>
+  </div>
+</section>
+
+<footer>পাওনা-দেনা খাতা · আপনার হিসাব আপনার ডিভাইসে</footer>
+</main>
+
+<nav>
+  <button id="navHome" class="active">🏠<br>হোম</button>
+  <button id="navSettings">⚙️<br>ব্যাকআপ ও SMS</button>
+</nav>
+
+<script>
+'use strict';
+
+(function() {
+
+const KEY = 'pawnaDenaV1';
+const SMS_TOKEN_KEY = 'pawnaSmsToken';
+const SMS_ENDPOINT = 'https://pawna-dena-msg.saimusomc5525.workers.dev/';
+
+const $ = id => document.getElementById(id);
+
+let db = { people: [], tx: [] };
+let selected = null;
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.people) && Array.isArray(parsed.tx)) {
+        db = parsed;
+      }
+    }
+  } catch (e) {
+    alert('আগের হিসাব পড়তে সমস্যা হয়েছে। কোনো ডেটা মুছে ফেলা হয়নি।');
+  }
+
+  if (!Array.isArray(db.people)) db.people = [];
+  if (!Array.isArray(db.tx)) db.tx = [];
+}
+
+function saveDB() {
+  localStorage.setItem(KEY, JSON.stringify(db));
+}
+
+function money(n) {
+  return '৳ ' + Number(n || 0).toLocaleString('en-IN', {
+    maximumFractionDigits: 2
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, function(c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c];
+  });
+}
+
+function personById(id) {
+  return db.people.find(p => String(p.id) === String(id));
+}
+
+function personBalance(pid) {
+  let receivable = 0;
+  let payable = 0;
+
+  db.tx.filter(t => String(t.pid) === String(pid)).forEach(t => {
+    const amount = Number(t.amount) || 0;
+
+    if (t.kind === 'gave') receivable += amount;
+    if (t.kind === 'got') receivable -= amount;
+    if (t.kind === 'received') payable += amount;
+    if (t.kind === 'paid') payable -= amount;
+  });
+
+  return { receivable, payable };
+}
+
+function renderHome() {
+  let receivable = 0;
+  let payable = 0;
+
+  db.people.forEach(person => {
+    const b = personBalance(person.id);
+    receivable += b.receivable;
+    payable += b.payable;
+  });
+
+  $('totalReceivable').textContent = money(receivable);
+  $('totalPayable').textContent = money(payable);
+
+  $('peopleList').innerHTML = db.people.map(person => {
+    const b = personBalance(person.id);
+
+    return `
+      <div class="person">
+        <div>
+          <strong>${escapeHTML(person.name)}</strong>
+          <div class="muted">${person.phone ? '📱 ' + escapeHTML(person.phone) : 'মোবাইল নম্বর দেওয়া নেই'}</div>
+          <div class="muted">পাওনা: ${money(b.receivable)} · দেনা: ${money(b.payable)}</div>
+        </div>
+        <button data-open="${escapeHTML(person.id)}">হিসাব দেখুন</button>
+      </div>
+    `;
+  }).join('');
+
+  $('emptyPeople').classList.toggle('hidden', db.people.length > 0);
+}
+
+function showPage(page) {
+  $('homePage').classList.toggle('hidden', page !== 'home');
+  $('detailPage').classList.toggle('hidden', page !== 'detail');
+  $('settingsPage').classList.toggle('hidden', page !== 'settings');
+
+  $('navHome').classList.toggle('active', page === 'home' || page === 'detail');
+  $('navSettings').classList.toggle('active', page === 'settings');
+}
+
+function openPerson(id) {
+  selected = id;
+
+  const person = personById(id);
+  if (!person) return;
+
+  $('detailName').textContent = person.name;
+  $('editPhone').value = person.phone || '';
+  $('txDate').value = new Date().toISOString().slice(0, 10);
+  $('txAmount').value = '';
+  $('txNote').value = '';
+
+  renderDetail();
+  showPage('detail');
+  window.scrollTo(0, 0);
+}
+
+function renderDetail() {
+  const person = personById(selected);
+  if (!person) return;
+
+  const b = personBalance(selected);
+
+  $('personReceivable').textContent = money(b.receivable);
+  $('personPayable').textContent = money(b.payable);
+
+  const labels = {
+    gave: 'আমি তাকে টাকা দিয়েছি',
+    received: 'আমি তার কাছ থেকে টাকা নিয়েছি',
+    got: 'সে আমাকে টাকা দিয়েছে',
+    paid: 'আমি তাকে টাকা পরিশোধ করেছি'
+  };
+
+  const list = db.tx
+    .filter(t => String(t.pid) === String(selected))
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  $('historyList').innerHTML = list.map(t => `
+    <div class="tx">
+      <strong>${escapeHTML(labels[t.kind] || 'লেনদেন')}</strong>
+      <div class="amount">${money(t.amount)}</div>
+      <div class="meta">${escapeHTML(t.date || '')}${t.note ? ' · ' + escapeHTML(t.note) : ''}</div>
+      <div style="margin-top:7px">
+        <button class="danger" data-delete-tx="${escapeHTML(t.id)}">মুছুন</button>
+      </div>
+    </div>
+  `).join('');
+
+  $('emptyHistory').classList.toggle('hidden', list.length > 0);
+}
+
+async function sendSms(person, tx) {
+  const token = localStorage.getItem(SMS_TOKEN_KEY);
+
+  if (!token || !person.phone) return false;
+
+  const labels = {
+    gave: 'আপনি তাকে টাকা দিয়েছেন',
+    received: 'আপনি তার কাছ থেকে টাকা নিয়েছেন',
+    got: 'তিনি আপনাকে টাকা দিয়েছেন',
+    paid: 'আপনি তাকে টাকা পরিশোধ করেছেন'
+  };
+
+  const msg =
+    'পাওনা-দেনা খাতা: ' + labels[tx.kind] +
+    '। পরিমাণ: ' + money(tx.amount) +
+    '। তারিখ: ' + tx.date +
+    (tx.note ? '। বিবরণ: ' + tx.note : '');
+
+  try {
+    const response = await fetch(SMS_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({
+        to: person.phone,
+        msg: msg
+      })
+    });
+
+    return response.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+$('addPersonBtn').addEventListener('click', function() {
+  const name = $('personName').value.trim();
+  const phone = $('personPhone').value.trim();
+
+  if (!name) {
+    alert('ব্যক্তির নাম লিখুন।');
+    return;
+  }
+
+  if (phone && !/^[0-9+\-\s()]{8,20}$/.test(phone)) {
+    alert('সঠিক মোবাইল নম্বর লিখুন।');
+    return;
+  }
+
+  db.people.push({
+    id: Date.now().toString() + '_' + Math.random().toString(36).slice(2, 7),
+    name: name,
+    phone: phone
+  });
+
+  saveDB();
+
+  $('personName').value = '';
+  $('personPhone').value = '';
+
+  renderHome();
+  alert('ব্যক্তি যোগ হয়েছে।');
+});
+
+$('peopleList').addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-open]');
+  if (btn) openPerson(btn.dataset.open);
+});
+
+$('backBtn').addEventListener('click', function() {
+  selected = null;
+  showPage('home');
+  renderHome();
+  window.scrollTo(0, 0);
+});
+
+$('savePhoneBtn').addEventListener('click', function() {
+  const person = personById(selected);
+  if (!person) return;
+
+  const phone = $('editPhone').value.trim();
+
+  if (phone && !/^[0-9+\-\s()]{8,20}$/.test(phone)) {
+    alert('সঠিক মোবাইল নম্বর লিখুন।');
+    return;
+  }
+
+  person.phone = phone;
+  saveDB();
+  renderHome();
+
+  alert('মোবাইল নম্বর সংরক্ষণ হয়েছে।');
+});
+
+$('addTxBtn').addEventListener('click', async function() {
+  const person = personById(selected);
+  if (!person) return;
+
+  const amount = Number($('txAmount').value);
+  const date = $('txDate').value;
+  const kind = $('txKind').value;
+  const note = $('txNote').value.trim();
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert('সঠিক টাকার পরিমাণ লিখুন।');
+    return;
+  }
+
+  if (!date) {
+    alert('তারিখ নির্বাচন করুন।');
+    return;
+  }
+
+  const tx = {
+    id: Date.now().toString() + '_' + Math.random().toString(36).slice(2, 7),
+    pid: selected,
+    kind: kind,
+    amount: amount,
+    date: date,
+    note: note
+  };
+
+  db.tx.push(tx);
+  saveDB();
+  renderDetail();
+  renderHome();
+
+  $('txAmount').value = '';
+  $('txNote').value = '';
+
+  const btn = $('addTxBtn');
+  btn.disabled = true;
+  btn.textContent = 'SMS পাঠানো হচ্ছে...';
+
+  const sent = await sendSms(person, tx);
+
+  btn.disabled = false;
+  btn.textContent = 'লেনদেন সংরক্ষণ করুন';
+
+  if (sent) {
+    alert('লেনদেন সংরক্ষণ হয়েছে। SMS পাঠানোর অনুরোধ সফল হয়েছে।');
+  } else if (person.phone && localStorage.getItem(SMS_TOKEN_KEY)) {
+    alert('লেনদেন সংরক্ষণ হয়েছে, কিন্তু SMS পাঠানো যায়নি। নম্বর, টোকেন ও Worker পরীক্ষা করুন।');
+  } else {
+    alert('লেনদেন সংরক্ষণ হয়েছে। SMS পাঠাতে ব্যক্তির মোবাইল নম্বর ও SMS টোকেন প্রয়োজন।');
+  }
+});
+
+$('historyList').addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-delete-tx]');
+  if (!btn) return;
+
+  if (!confirm('এই লেনদেনটি মুছে ফেলবেন?')) return;
+
+  db.tx = db.tx.filter(t => String(t.id) !== String(btn.dataset.deleteTx));
+
+  saveDB();
+  renderDetail();
+  renderHome();
+});
+
+$('deletePersonBtn').addEventListener('click', function() {
+  const person = personById(selected);
+  if (!person) return;
+
+  if (!confirm('এই ব্যক্তির সব লেনদেনসহ মুছে ফেলবেন?')) return;
+
+  db.people = db.people.filter(p => String(p.id) !== String(selected));
+  db.tx = db.tx.filter(t => String(t.pid) !== String(selected));
+
+  saveDB();
+  selected = null;
+  renderHome();
+  showPage('home');
+});
+
+$('navHome').addEventListener('click', function() {
+  selected = null;
+  renderHome();
+  showPage('home');
+  window.scrollTo(0, 0);
+});
+
+$('navSettings').addEventListener('click', function() {
+  $('smsToken').value = '';
+  $('tokenStatus').textContent =
+    localStorage.getItem(SMS_TOKEN_KEY)
+      ? 'SMS টোকেন আগে থেকেই সংরক্ষিত আছে।'
+      : 'এখনো SMS টোকেন সংরক্ষণ করা হয়নি।';
+
+  showPage('settings');
+  window.scrollTo(0, 0);
+});
+
+$('saveTokenBtn').addEventListener('click', function() {
+  const token = $('smsToken').value.trim();
+
+  if (!token) {
+    alert('SMS টোকেন লিখুন।');
+    return;
+  }
+
+  localStorage.setItem(SMS_TOKEN_KEY, token);
+  $('smsToken').value = '';
+  $('tokenStatus').textContent = 'SMS টোকেন সংরক্ষণ হয়েছে।';
+
+  alert('SMS টোকেন সংরক্ষণ হয়েছে।');
+});
+
+$('showTokenBtn').addEventListener('click', function() {
+  const field = $('smsToken');
+
+  if (field.type === 'password') {
+    field.type = 'text';
+    field.value = localStorage.getItem(SMS_TOKEN_KEY) || '';
+  } else {
+    field.type = 'password';
+    field.value = '';
+  }
+});
+
+$('exportBtn').addEventListener('click', function() {
+  const data = JSON.stringify({
+    people: db.people,
+    tx: db.tx
+  }, null, 2);
+
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'pawna-dena-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+});
+
+$('importBtn').addEventListener('click', function() {
+  const file = $('importFile').files[0];
+
+  if (!file) {
+    alert('আগে ব্যাকআপ ফাইল নির্বাচন করুন।');
+    return;
+  }
+
+  if (!confirm('বর্তমান হিসাবের বদলে ব্যাকআপের হিসাব বসবে। চালিয়ে যাবেন?')) {
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    try {
+      const data = JSON.parse(reader.result);
+
+      if (!data || !Array.isArray(data.people) || !Array.isArray(data.tx)) {
+        throw new Error('Invalid backup');
+      }
+
+      db = {
+        people: data.people,
+        tx: data.tx
+      };
+
+      saveDB();
+      renderHome();
+
+      alert('ব্যাকআপ পুনরুদ্ধার হয়েছে।');
+      $('importFile').value = '';
+
+    } catch (e) {
+      alert('ব্যাকআপ ফাইলটি সঠিক নয়।');
+    }
+  };
+
+  reader.readAsText(file);
+});
+
+loadDB();
+renderHome();
+showPage('home');
+
+})();
+</script>
+
+</body>
+ </html>
+ 
